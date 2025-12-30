@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Login</title>
+    <link rel="stylesheet" href="style.css">
+<style>
+    body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #000; 
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+   
+}
+
+
+.oo {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    width: 300px;
+    text-align: center;
+    
+}
+
+
+.oo h2 {
+    margin-bottom: 20px;
+    color: #000;
+}
+
+
+.oo input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0 20px 0;
+    border: 1px solid #000;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+
+.oo button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background-color: #000;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+
+.oo button:hover {
+    background-color: #444;
+}
+
+
+.oo .signup {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.oo .signup a {
+    color: #000;
+    text-decoration: none;
+}
+
+.oo .signup a:hover {
+    text-decoration: underline;
+}
+
+</style>
+
+</head>
+<body>
+   
+    <div class="oo">
+        <h2>Login</h2>
+        <form method="post">
+    <label for="username">Username</label>
+     <input type="text" id="username"  placeholder="Enter your username" required>
+
+     <label for="password">Password</label>
+     <input type="password" id="password" placeholder="Enter your password" required>
+
+            <button type="button" onclick="ll()">Login</button>
+        </form>
+        <p class="signup">Don't have an account? <a href="signup.html">Sign Up</a></p>
+    </div>
+    <script>
+function ll()
+{
+var a= document.getElementById("username").value;
+var b=document.getElementById("password").value;
+
+var p=localStorage.getItem("username");
+var q=localStorage.getItem("password");
+
+if(a===p && b===q)
+{
+alert('Login sucessfull');
+window.location.href="home.html"
+
+}
+else
+{
+alert('Incorrect Username or Password');
+
+}
+
+
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #000; 
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pp {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    width: 300px;
+    text-align: center;
+}
+
+.pp h2 {
+    margin-bottom: 20px;
+    color: #000;
+}
+
+.pp input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0 20px 0;
+    border: 1px solid #000;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.pp button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background-color: #000;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.pp button:hover {
+    background-color: #444;
+}
+
+.pp .login {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.pp .login a {
+    color: #000;
+    text-decoration: none;
+}
+
+.pp .login a:hover {
+    text-decoration: underline;
+}
+</style>
+
+</head>
+<body>
+    
+    <div class="pp">
+        <h2>Sign Up</h2>
+        <form method="post">
+
+            <label for="suuser">Username</label>
+            <input type="text" id="suuser" placeholder="Create username" required>
+
+            <label for="supass">Password</label>
+            <input type="password" id="supass" placeholder="Create password" required>
+
+            <button type="button" onclick="ss()">Sign Up</button>
+
+        </form>
+
+        <p class="login">Already have an account? <a href="login.html">Login</a></p>
+   
+
+<script>
+function ss()
+{
+    var u = document.getElementById("suuser").value;
+    var p = document.getElementById("supass").value;
+
+    // store signup data
+    localStorage.setItem("username", u);
+    localStorage.setItem("password", p);
+
+    alert("Signup Successful!");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

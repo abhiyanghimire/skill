@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyStore | All Products</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+<style>
+/* ================= GLOBAL & LAYOUT (Reused from previous code) ================= */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+body{
+    background:#f7f4f0;
+    color:#333;
+}
+
+/* ================= HEADER & NAV (Reused) ================= */
+.header{
+    background:#000;
+    height:80px;
+    display:flex;
+    align-items:center;
+    padding:0 20px;
+    gap:25px;
+    position:sticky;
+    top:0;
+    z-index:999;
+}
+.store-name{
+    font-size:36px;
+    font-weight:bold;
+    margin-right:auto;
+}
+.store-name a{
+    color:white;
+    text-decoration:none;
+    letter-spacing:1.5px;
+}
+.store-name a:hover{ color:darkorange; }
+.header a{
+    color:white;
+    font-size:18px;
+    text-decoration:none;
+    transition:0.3s;
+}
+.header a:hover{
+    color:darkorange;
+    letter-spacing:1px;
+}
+.search-bar{
+    display:flex;
+}
+.search-bar input{
+    height:35px;
+    padding:5px 10px;
+    border:none;
+    border-radius:4px 0 0 4px;
+}
+.search-button{
+    width:40px;
+    background:darkorange;
+    border:none;
+    color:white;
+    cursor:pointer;
+    border-radius:0 4px 4px 0;
+}
+.cart-icon{
+    margin-left:20px;
+    position:relative;
+    cursor:pointer;
+    color:white;
+}
+.cart-count{
+    position:absolute;
+    top:-8px;
+    right:-10px;
+    background:red;
+    color:white;
+    font-size:12px;
+    padding:2px 6px;
+    border-radius:50%;
+}
+
+/* ================= PRODUCTS PAGE SPECIFIC STYLES ================= */
+
+.products-container {
+    padding: 40px 60px;
+}
+
+.product-section h2 {
+    font-size: 36px;
+    margin-bottom: 30px;
+    margin-top: 40px;
+    border-bottom: 3px solid darkorange;
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+/* Grid Layout: 4 products per row */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+.product-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: center;
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+.product-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+.product-card img:hover {
+    opacity: 0.9;
+}
+
+.product-info {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 140px; /* Ensures card height is consistent */
+}
+
+.product-info h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+    height: 40px; /* Limit height for title */
+    overflow: hidden;
+}
+
+.product-info p.price {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.product-info button {
+    padding: 8px 18px;
+    background: #000;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.product-info button:hover {
+    background: darkorange;
+}
+
+
+/* ================= MODAL & CART (Reused) ================= */
+
+.modal{
+    display:none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.85);
+    justify-content:center;
+    align-items:center;
+    z-index:10000;
+}
+.modal-content{ 
+    background:#fff;
+    display:flex;
+    padding:20px;
+    width:90%;
+    max-width:900px;
+    border-radius:20px;
+    position: relative;
+}
+.modal-content img{
+    width:45%;
+    object-fit:contain;
+    border-radius:15px;
+}
+.modal-details{
+    width:55%;
+    padding-left:20px;
+}
+.modal-details h2{
+    font-size:28px;
+    margin-bottom:10px;
+}
+.modal-details p{
+    margin-bottom:10px;
+}
+.modal-price{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+.cart-btn{
+    padding:12px 30px;
+    background:black;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition: all 0.3s;
+}
+.cart-btn:hover{
+    background: darkorange;
+}
+.close-btn{
+    position:absolute;
+    top:15px;
+    right:20px;
+    font-size:28px;
+    cursor:pointer;
+    color: #333;
+    z-index: 10;
+}
+
+/* Cart Dropdown */
+/* ===== STOCK WARNING ===== */
+.stock-warning{
+    background:#fff3cd;
+    color:#856404;
+    border:1px solid #ffeeba;
+    padding:8px 10px;
+    font-size:13px;
+    border-radius:6px;
+    margin:8px;
+    display:none;
+}
+
+.cart-dropdown{
+    position: fixed; 
+    top:90px;
+    right:20px;
+    width:320px;
+    max-height:400px;
+    background:white;
+    border-radius:12px;
+    box-shadow:0 5px 25px rgba(0,0,0,0.2);
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    z-index:10000;
+}
+.cart-items{
+    max-height:300px;
+    overflow-y:auto;
+}
+.cart-item{
+    display:flex;
+    align-items:center;
+    padding:10px;
+    border-bottom:1px solid #eee;
+}
+.cart-item img{
+    width:50px;
+    height:50px;
+    object-fit:cover;
+    border-radius:6px;
+    margin-right:10px;
+}
+.cart-item-info{
+    flex:1;
+}
+.cart-item-info h4{
+    font-size:14px;
+}
+.cart-item-info p{
+    font-size:12px;
+    color:#555;
+}
+.cart-item-qty{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+.cart-item-qty button{
+    padding:2px 6px;
+    border:none;
+    background:#ddd;
+    cursor:pointer;
+    border-radius:4px;
+}
+.cart-order-btn{
+    padding:10px;
+    background:darkorange;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:6px;
+    font-weight:bold;
+    width:100%;
+    flex-shrink:0;
+    transition: background 0.3s;
+}
+.cart-order-btn:hover {
+    background: #e07400;
+}
+
+/* Orders Modal (Reused) */
+.orders-modal-content {
+    background: #fff;
+    padding: 30px;
+    width: 90%;
+    max-width: 700px;
+    max-height: 80vh; 
+    overflow-y: auto;
+    border-radius: 20px;
+    position: relative;
+}
+.order-item {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fcfcfc;
+}
+.order-item h3 {
+    color: darkorange;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #f0f0f0;
+    padding-bottom: 5px;
+    font-size: 18px;
+}
+.order-product {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 10px;
+}
+.order-product img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+.empty-orders {
+    text-align: center;
+    color: #888;
+    padding: 40px 0;
+}
+
+
+/* ================= FOOTER (Reused) ================= */
+.footer{
+    background:#000;
+    padding:20px;
+    text-align:center;
+}
+
+.footer a{
+    color:white;
+    margin:0 15px;
+    font-size:22px;
+    transition: all 0.3s;
+}
+
+.footer a:hover{
+    transform: translateY(-5px) scale(1.1);
+    color:darkorange;
+}
+
+/* --- Responsive Adjustments for 4-Column Grid --- */
+@media (max-width: 1200px) {
+    .product-grid {
+        grid-template-columns: repeat(3, 1fr); 
+    }
+}
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr); 
+    }
+    .products-container {
+        padding: 20px;
+    }
+}
+@media (max-width: 480px) {
+    .product-grid {
+        grid-template-columns: 1fr; 
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="store-name"><a href="home.html">Shop Easy</a></div>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="product.html">Product</a>
+    <a href="support.html">Support</a>
+    <a href="#" onclick="showOrders()">My Orders</a>
+    <div class="search-bar">
+        <input type="text" placeholder="Search items...">
+        <button class="search-button"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="cart-icon" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart fa-2x"></i>
+        <span class="cart-count" id="cartCount">0</span>
+    </div>
+</div>
+
+<div class="cart-dropdown" id="cartDropdown">
+    <div id="stockWarning" class="stock-warning">
+        ⚠ Limited stock available. Maximum 10 units per item.
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <button class="cart-order-btn" onclick="placeOrder()">Order Now</button>
+</div>
+
+<div class="products-container">
+
+    <div class="product-section">
+        <h2>👗 Fashion</h2>
+        <div class="product-grid">
+            
+            <div class="product-card">
+                <img src="001.jpg" onclick="openModal('Premium Woolen Sweater','Comfortable, stylish sweater for daily wear.','Rs. 3,500','001.jpg')">
+                <div class="product-info">
+                    <h3>Premium Woolen Sweater</h3>
+                    <p class="price">Rs. 3,500</p>
+                    <button onclick="addToCart('Premium Woolen Sweater','Rs. 3,500','001.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="002.jpg" onclick="openModal('Blue Sari','Traditional elegance for modern life.','Rs. 4,800','002.jpg')">
+                <div class="product-info">
+                    <h3>Blue Sari</h3>
+                    <p class="price">Rs. 4,800</p>
+                    <button onclick="addToCart('Blue Sari','Rs. 4,800','002.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="shirt.jpg" onclick="openModal('Men\'s Casual Shirt','High-quality cotton blend.','Rs. 1,999','shirt.jpg')">
+                <div class="product-info">
+                    <h3>Men's Casual Shirt</h3>
+                    <p class="price">Rs. 1,999</p>
+                    <button onclick="addToCart('Men\'s Casual Shirt','Rs. 1,999','shirt.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="wom.jpg" onclick="openModal('Women\'s Denim Jacket','Stylish cropped denim jacket.','Rs. 4,200','wom.jpg')">
+                <div class="product-info">
+                    <h3>Women's Denim Jacket</h3>
+                    <p class="price">Rs. 4,200</p>
+                    <button onclick="addToCart('Women\'s Denim Jacket','Rs. 4,200','wom.jpg')">Add to Cart</button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="product-section">
+        <h2>💻 Electronics</h2>
+        <div class="product-grid">
+            
+            <div class="product-card">
+                <img src="head.jpg" onclick="openModal('Noise-Cancelling Headphones','Superior audio quality and comfort.','Rs. 9,500','head.jpg')">
+                <div class="product-info">
+                    <h3>Noise-Cancelling Headphones</h3>
+                    <p class="price">Rs. 9,500</p>
+                    <button onclick="addToCart('Noise-Cancelling Headphones','Rs. 9,500','head.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="wa.jpg" onclick="openModal('Smart Watch Series 5','Heart rate monitoring, waterproof.','Rs. 18,000','wa.jpg')">
+                <div class="product-info">
+                    <h3>Smart Watch Series 5</h3>
+                    <p class="price">Rs. 18,000</p>
+                    <button onclick="addToCart('Smart Watch Series 5','Rs. 18,000','wa.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="bank.jpg" onclick="openModal('Portable Power Bank 20000mAh','High capacity fast charging.','Rs. 3,200','bank.jpg')">
+                <div class="product-info">
+                    <h3>Portable Power Bank 20000mAh</h3>
+                    <p class="price">Rs. 3,200</p>
+                    <button onclick="addToCart('Portable Power Bank 20000mAh','Rs. 3,200','bank.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="mo.jpg" onclick="openModal('4K LED Monitor 27-inch','Ultra-high definition display.','Rs. 45,000','mo.jpg')">
+                <div class="product-info">
+                    <h3>4K LED Monitor 27-inch</h3>
+                    <p class="price">Rs. 45,000</p>
+                    <button onclick="addToCart('4K LED Monitor 27-inch','Rs. 45,000','mo.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="product-section">
+        <h2>⌚ Accessories</h2>
+        <div class="product-grid">
+            
+            <div class="product-card">
+                <img src="01.jpeg" onclick="openModal('Sun Glasses','Premium black shades with UV protection.','Rs. 2,999','003.jpg')">
+                <div class="product-info">
+                    <h3>Sun Glasses</h3>
+                    <p class="price">Rs. 2,999</p>
+                    <button onclick="addToCart('Sun Glasses','Rs. 2,999','003.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="bag.jpg" onclick="openModal('Leather Backpack','Full grain leather, suitable for laptop.','Rs. 8,500','bag.jpg')">
+                <div class="product-info">
+                    <h3>Leather Backpack</h3>
+                    <p class="price">Rs. 8,500</p>
+                    <button onclick="addToCart('Leather Backpack','Rs. 8,500','bag.jpg')">Add to Cart</button>
+                </div>
+            </div>
+            
+            <div class="product-card">
+                <img src="watch.jpg" onclick="openModal('Classic Wrist Watch','Stainless steel with leather strap.','Rs. 6,000','watch.jpg')">
+                <div class="product-info">
+                    <h3>Classic Wrist Watch</h3>
+                    <p class="price">Rs. 6,000</p>
+                    <button onclick="addToCart('Classic Wrist Watch','Rs. 6,000','watch.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="chain.jpg" onclick="openModal('Silver Pendant Necklace','Elegant 925 silver pendant.','Rs. 5,100','chain.jpg')">
+                <div class="product-info">
+                    <h3>Silver Pendant Necklace</h3>
+                    <p class="price">Rs. 5,100</p>
+                    <button onclick="addToCart('Silver Pendant Necklace','Rs. 5,100','chain.jpg')">Add to Cart</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    <a href="#"><i class="fab fa-twitter"></i></a>
+    <a href="#"><i class="fab fa-facebook"></i></a>
+    <a href="#"><i class="fab fa-whatsapp"></i></a>
+    <a href="#"><i class="fas fa-envelope"></i></a>
+</div>
+
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('productModal')">×</span>
+        <img id="modalImg" src="">
+        <div class="modal-details">
+            <h2 id="modalTitle"></h2>
+            <p id="modalDesc">Product Description Here</p>
+            <p class="modal-price" id="modalPrice"></p>
+            <button class="cart-btn" onclick="addToCartModal()">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
+<div id="ordersModal" class="modal">
+    <div class="orders-modal-content">
+        <span class="close-btn" onclick="closeModal('ordersModal')">×</span>
+        <h2>My Order History</h2>
+        <div id="ordersList">
+            </div>
+    </div>
+</div>
+
+
+<script>
+// === GLOBAL & INITIALIZATION ===
+let cart = [];
+window.currentModal = {};
+
+// Retrieves price string and cleans it to a number
+function getCleanPrice(priceString) {
+    return parseFloat(priceString.replace(/Rs\.\s|,/g, ''));
+}
+
+// === MODAL FUNCTIONS ===
+function openModal(title, desc, price, img){
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalDesc').innerText = desc;
+    document.getElementById('modalPrice').innerText = price;
+    // This is where the modal image gets its source from the parameter
+    document.getElementById('modalImg').src = img; 
+    document.getElementById('productModal').style.display='flex';
+    window.currentModal = {title, price, img};
+}
+
+function closeModal(modalId){
+    document.getElementById(modalId).style.display='none';
+}
+
+window.onclick = function(e){
+    if(e.target == document.getElementById('productModal')) closeModal('productModal');
+    if(e.target == document.getElementById('ordersModal')) closeModal('ordersModal');
+}
+
+
+// === CART FUNCTIONS ===
+function addToCart(title, price, img){
+    let found = cart.find(i => i.title === title);
+    const cleanPrice = getCleanPrice(price);
+
+    if(found){
+        found.qty++;
+    } else {
+        // The image filename (img) is stored in the cart object
+        cart.push({title, priceDisplay: price, priceValue: cleanPrice, img, qty:1});
+    }
+    updateCart();
+}
+
+function addToCartModal(){
+    const {title, price, img} = window.currentModal;
+    if (title) {
+        addToCart(title, price, img);
+        closeModal('productModal');
+    }
+}
+
+function updateCart(){
+   document.getElementById('stockWarning').style.display = 'none';
+    const cartItems = document.getElementById('cartItems');
+    const cartCount = document.getElementById('cartCount');
+    cartItems.innerHTML=''; 
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = '<p style="padding: 10px; text-align: center; color: #555;">Your cart is empty.</p>';
+    } else {
+        cart.forEach((item, index)=>{
+            const div = document.createElement('div');
+            div.className='cart-item';
+            div.innerHTML=`
+                <img src="${item.img}">
+                <div class="cart-item-info">
+                    <h4>${item.title}</h4>
+                    <p>${item.priceDisplay}</p>
+                </div>
+                <div class="cart-item-qty">
+                    <button onclick="decreaseQty(${index})">-</button>
+                    <span>${item.qty}</span>
+                    <button onclick="increaseQty(${index})">+</button>
+                </div>
+            `;
+            cartItems.appendChild(div);
+        });
+    }
+    
+    cartCount.innerText = cart.reduce((acc,i)=>acc+i.qty,0);
+}
+
+function decreaseQty(index){
+    if(cart[index].qty > 1) {
+        cart[index].qty--;
+    } else {
+        cart.splice(index,1);
+    }
+    updateCart();
+}
+
+function increaseQty(index){
+    const warning = document.getElementById('stockWarning');
+
+    if(cart[index].qty >= 10){
+        warning.style.display = 'block';
+        return;
+    }
+
+    cart[index].qty++;
+    warning.style.display = 'none';
+    updateCart();
+}
+
+
+function toggleCart(){
+    const dd = document.getElementById('cartDropdown');
+    if (dd.style.display !== 'flex') {
+        updateCart(); 
+    }
+    dd.style.display = dd.style.display === 'flex' ? 'none' : 'flex';
+}
+
+
+// === ORDER HISTORY FUNCTIONS (Saves to Local Storage) ===
+
+function placeOrder(){
+    if (cart.length > 0) {
+        const pastOrders = JSON.parse(localStorage.getItem('pastOrders')) || [];
+
+        const newOrder = {
+            id: Date.now(), 
+            date: new Date().toLocaleDateString('en-US', {day: 'numeric', month: 'short', year: 'numeric'}),
+            items: [...cart], 
+        };
+
+        pastOrders.unshift(newOrder); 
+        localStorage.setItem('pastOrders', JSON.stringify(pastOrders));
+        
+        alert("🎉 Thank you! Your order has been successfully placed and recorded.");
+        cart = []; 
+        updateCart();
+        toggleCart(); 
+    } else {
+        alert("Your cart is empty. Please add items before placing an order.");
+    }
+}
+
+
+function showOrders(){
+    const ordersModal = document.getElementById('ordersModal');
+    const ordersList = document.getElementById('ordersList');
+    
+    const pastOrders = JSON.parse(localStorage.getItem('pastOrders')) || [];
+    ordersList.innerHTML = ''; 
+
+    if (pastOrders.length === 0) {
+        ordersList.innerHTML = '<p class="empty-orders">You have not placed any orders yet.</p>';
+    } else {
+        pastOrders.forEach(order => {
+            const orderDiv = document.createElement('div');
+            orderDiv.className = 'order-item';
+            
+            let itemsHtml = '';
+            let total = 0;
+
+            order.items.forEach(item => {
+                const itemTotal = item.qty * item.priceValue;
+                total += itemTotal;
+                
+                itemsHtml += `
+                    <div class="order-product">
+                        <img src="${item.img}" alt="${item.title}">
+                        <span>${item.title} (x${item.qty}) - ${item.priceDisplay}</span>
+                    </div>
+                `;
+            });
+
+            const formattedTotal = (total).toLocaleString('en-US', {style: 'currency', currency: 'USD'}).replace('$', 'Rs. ');
+
+            orderDiv.innerHTML = `
+                <h3>Order Placed on: ${order.date}</h3>
+                ${itemsHtml}
+                <p style="font-weight: bold; margin-top: 10px;">Total Paid: ${formattedTotal}</p>
+            `;
+            
+            ordersList.appendChild(orderDiv);
+        });
+    }
+
+    ordersModal.style.display = 'flex';
+}
+
+
+// Initialize cart on page load
+document.addEventListener('DOMContentLoaded', updateCart);
+
+</script>
+
+</body>
+</html>
